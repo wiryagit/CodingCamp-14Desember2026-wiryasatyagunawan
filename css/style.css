@@ -72,6 +72,11 @@ body {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
 }
 
+#timer-display {
+  font-size: 4rem;
+  line-height: 1.1;
+}
+
 /* ============================================================
    2.6  Greeting & Typography
    ============================================================ */
@@ -170,6 +175,21 @@ input[type="text"] {
 }
 
 input[type="text"]:focus {
+  border-color: var(--accent);
+}
+
+input[type="url"] {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid #334155;
+  font-size: 1rem;
+  outline: none;
+}
+
+input[type="url"]:focus {
   border-color: var(--accent);
 }
 
