@@ -1,0 +1,278 @@
+/* css/style.css — Todo Life Dashboard styles */
+
+/* ============================================================
+   2.1  CSS Custom Properties
+   ============================================================ */
+:root {
+  --bg:          #0f172a;
+  --surface:     #1e293b;
+  --accent:      #6366f1;
+  --accent-hover:#818cf8;
+  --text:        #f1f5f9;
+  --text-muted:  #94a3b8;
+  --danger:      #ef4444;
+  --done-text:   #64748b;
+  --radius:      0.75rem;
+}
+
+/* ============================================================
+   2.2  Global Reset & Body
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg);
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  padding: 1.5rem;
+}
+
+/* ============================================================
+   2.3  Dashboard Grid — two-column desktop layout
+   ============================================================ */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.widget-greeting,
+.widget-todo {
+  grid-column: 1 / -1;
+}
+
+/* ============================================================
+   2.4  Responsive Breakpoint — single column on narrow screens
+   ============================================================ */
+@media (max-width: 700px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   2.5  Widget Card Styles
+   ============================================================ */
+.widget-greeting,
+.widget-timer,
+.widget-links,
+.widget-todo {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================================
+   2.6  Greeting & Typography
+   ============================================================ */
+#clock-display {
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+#greeting-text {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+#date-display {
+  color: var(--text-muted);
+}
+
+/* Widget section headings */
+.widget-greeting h2,
+.widget-timer h2,
+.widget-links h2,
+.widget-todo h2 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+/* ============================================================
+   2.7  Button Styles
+   ============================================================ */
+button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 150ms ease;
+}
+
+button:hover {
+  background: var(--accent-hover);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Danger variant — delete buttons */
+button.btn-danger {
+  background: var(--danger);
+}
+
+button.btn-danger:hover {
+  background: #f87171;
+}
+
+/* ============================================================
+   2.8  Completed Task Style
+   ============================================================ */
+.done {
+  text-decoration: line-through;
+  color: var(--done-text);
+}
+
+/* ============================================================
+   2.9  Timer Done Flash Animation
+   ============================================================ */
+@keyframes flash {
+  0%,
+  100% { color: var(--accent); }
+  50%  { color: var(--danger); }
+}
+
+.timer-done {
+  animation: flash 0.6s ease infinite;
+}
+
+/* ============================================================
+   2.10  Text Inputs & Error Messages
+   ============================================================ */
+input[type="text"] {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid #334155;
+  font-size: 1rem;
+  outline: none;
+}
+
+input[type="text"]:focus {
+  border-color: var(--accent);
+}
+
+.error-msg {
+  color: var(--danger);
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  display: none;
+}
+
+.error-msg.visible {
+  display: block;
+}
+
+/* ============================================================
+   2.11  To-Do List Items
+   ============================================================ */
+#task-list {
+  list-style: none;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.task-item input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.task-title {
+  flex: 1;
+  word-break: break-word;
+}
+
+.task-edit-input {
+  flex: 1;
+  padding: 0.25rem 0.5rem;
+  font-size: 1rem;
+}
+
+.task-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.task-form input[type="text"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.link-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.link-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ============================================================
+   2.12  Quick Links Items
+   ============================================================ */
+#links-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.link-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Anchor styled to look like a button */
+a.link-btn {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+
+a.link-btn:hover {
+  background: var(--accent-hover);
+}

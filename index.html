@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo Life Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/script.js" defer></script>
+  </head>
+  <body>
+    <main class="dashboard-grid">
+
+      <!-- Greeting Widget -->
+      <section class="widget-greeting">
+        <p id="greeting-text"></p>
+        <p id="clock-display"></p>
+        <p id="date-display"></p>
+      </section>
+
+      <!-- Focus Timer Widget -->
+      <section class="widget-timer">
+        <h2>Focus Timer</h2>
+        <p id="timer-display">25:00</p>
+        <div class="timer-controls">
+          <button id="btn-start" type="button">Start</button>
+          <button id="btn-stop" type="button">Stop</button>
+          <button id="btn-reset" type="button">Reset</button>
+        </div>
+      </section>
+
+      <!-- Quick Links Widget -->
+      <section class="widget-links">
+        <h2>Quick Links</h2>
+        <div id="links-container"></div>
+        <div class="link-form">
+          <input
+            id="link-label-input"
+            type="text"
+            placeholder="Label (e.g. GitHub)"
+            aria-label="Link label"
+          />
+          <input
+            id="link-url-input"
+            type="url"
+            placeholder="URL (e.g. https://github.com)"
+            aria-label="Link URL"
+          />
+          <button id="btn-add-link" type="button">Add Link</button>
+          <span id="link-error" class="error-msg" role="alert"></span>
+        </div>
+      </section>
+
+      <!-- To-Do List Widget -->
+      <section class="widget-todo">
+        <h2>To-Do List</h2>
+        <ul id="task-list"></ul>
+        <div class="task-form">
+          <input
+            id="task-input"
+            type="text"
+            placeholder="New task…"
+            aria-label="New task title"
+          />
+          <button id="btn-add-task" type="button">Add Task</button>
+          <span id="task-error" class="error-msg" role="alert"></span>
+        </div>
+      </section>
+
+    </main>
+  </body>
+</html>
