@@ -96,6 +96,54 @@
         "chatSessionId": "sess_aa431bc1-d4dd-466f-8918-fa0c0990e0d6",
         "timestamp": 1797570597650
       }
+    ],
+    "9. Implement Custom Name in Greeting (FR-5)": [
+      {
+        "executionId": "d5be060c-fedf-4297-bdb1-ba2a7e015387",
+        "chatSessionId": "sess_c9c25228-7521-4b6e-bf4f-0678b0155f0c",
+        "timestamp": 1797581807598
+      },
+      {
+        "executionId": "d5be060c-fedf-4297-bdb1-ba2a7e015387",
+        "chatSessionId": "sess_c9c25228-7521-4b6e-bf4f-0678b0155f0c",
+        "timestamp": 1797581867347
+      }
+    ],
+    "10. Implement Prevent Duplicate Tasks (FR-6)": [
+      {
+        "executionId": "ec6277cd-1a2f-4949-af83-7abea2239a9e",
+        "chatSessionId": "sess_4afbc113-df74-4f43-bb56-2ae7895638e7",
+        "timestamp": 1797582780464
+      },
+      {
+        "executionId": "ec6277cd-1a2f-4949-af83-7abea2239a9e",
+        "chatSessionId": "sess_4afbc113-df74-4f43-bb56-2ae7895638e7",
+        "timestamp": 1797582828305
+      }
+    ],
+    "11. Implement Sort Tasks (FR-7)": [
+      {
+        "executionId": "db05eea5-647c-465e-95ba-7472a6836845",
+        "chatSessionId": "sess_bd36df88-c7b5-4e23-ab4f-130b4a02876b",
+        "timestamp": 1797583263861
+      },
+      {
+        "executionId": "db05eea5-647c-465e-95ba-7472a6836845",
+        "chatSessionId": "sess_bd36df88-c7b5-4e23-ab4f-130b4a02876b",
+        "timestamp": 1797583306108
+      }
+    ],
+    "12. Phase 2 acceptance verification": [
+      {
+        "executionId": "e45da144-cc32-4b22-bfaf-474628ff1574",
+        "chatSessionId": "sess_a8086125-b118-41c4-a32c-3720c5a9a9a9",
+        "timestamp": 1797583590458
+      },
+      {
+        "executionId": "e45da144-cc32-4b22-bfaf-474628ff1574",
+        "chatSessionId": "sess_a8086125-b118-41c4-a32c-3720c5a9a9a9",
+        "timestamp": 1797583611833
+      }
     ]
   }
 }

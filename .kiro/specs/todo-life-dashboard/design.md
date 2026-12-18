@@ -415,3 +415,193 @@ Submitting an empty or whitespace-only task title never modifies `tasks[]` or Lo
 Verification strategy: attempt blank submissions for both widgets; confirm Local Storage is unchanged via DevTools; confirm the error message is visible.
 
 **Validates: Requirements 3.3, 3.6, 4.3**
+
+---
+
+## Phase 2 Enhancements
+
+The three enhancements below are additive. They do not restructure the existing State → Render loop; they extend it with new state variables, new helper functions, and minimal HTML additions. No new files are introduced.
+
+---
+
+### Enhancement 1: Custom Name in Greeting (FR-5)
+
+**HTML change — `index.html`:** Add a name-entry form inside `.widget-greeting` below `#date-display`:
+
+```html
+<div class="name-form">
+  <input id="name-input" type="text" placeholder="Enter your name…" aria-label="Your name" />
+  <button id="btn-save-name" type="button">Save Name</button>
+</div>
+```
+
+**Local Storage key:** `dashboard_name` (plain string, not JSON).
+
+**New state variable in `script.js`:**
+
+```js
+let userName = '';   // empty string when no name is saved
+```
+
+**New functions:**
+
+```js
+function loadName() → void
+// Reads localStorage.getItem('dashboard_name'); trims the result.
+// Sets userName to the value if non-empty, otherwise ''.
+
+function saveName(name) → void
+// Trims name. If non-empty, sets userName = name,
+//   calls localStorage.setItem('dashboard_name', name).
+// If empty, sets userName = '',
+//   calls localStorage.removeItem('dashboard_name').
+// Calls updateClock() to refresh the greeting immediately.
+```
+
+**Modified function — `updateClock()`:**
+
+```js
+// Change the greeting line from:
+document.getElementById('greeting-text').textContent = getGreeting(hour);
+// To:
+const greeting = userName
+  ? getGreeting(hour) + ', ' + userName
+  : getGreeting(hour);
+document.getElementById('greeting-text').textContent = greeting;
+```
+
+**Initialisation:** call `loadName()` before `updateClock()` in the `DOMContentLoaded` handler.
+
+**Event binding:** attach `#btn-save-name` click → `saveName(nameInput.value)`.
+
+**CSS change — `style.css`:** add `.name-form` flex layout (gap, wrap) consistent with existing `.task-form` and `.link-form` patterns. No new custom properties needed.
+
+**Validates: Requirements 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7**
+
+---
+
+### Enhancement 2: Prevent Duplicate Tasks (FR-6)
+
+No HTML changes required. No new CSS needed.
+
+**New helper function in `script.js`:**
+
+```js
+function isDuplicateTask(title, excludeId) → boolean
+// Returns true if any task in tasks[] has a trimmed, lower-cased title
+// equal to title.trim().toLowerCase(), AND whose id !== excludeId.
+// excludeId is null when checking a new task (no exclusion).
+```
+
+**Modified function — `addTask(title)`:**
+
+```js
+// After the blank-title check, before pushing the new task:
+if (isDuplicateTask(trimmed, null)) {
+  errorEl.textContent = 'A task with this name already exists.';
+  errorEl.classList.add('visible');
+  return;
+}
+```
+
+**Modified function — `saveEditTask(id, newTitle)`:**
+
+```js
+// After the blank-title check, before updating the task:
+if (isDuplicateTask(trimmed, id)) {
+  renderTasks();   // discard edit, restore original display
+  // Optionally surface a brief error — reuse #task-error
+  return;
+}
+```
+
+**Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.5, 8.6**
+
+---
+
+### Enhancement 3: Sort Tasks (FR-7)
+
+**HTML change — `index.html`:** Add a sort control inside `.widget-todo`, above `<ul id="task-list">`:
+
+```html
+<div class="sort-controls">
+  <label for="sort-select">Sort:</label>
+  <select id="sort-select">
+    <option value="newest">Newest First</option>
+    <option value="oldest">Oldest First</option>
+    <option value="alpha">A–Z</option>
+  </select>
+</div>
+```
+
+**New state variable in `script.js`:**
+
+```js
+let currentSort = 'newest';   // default sort order
+```
+
+**Task data model update:** Tasks already have an `id` field formed from `Date.now() + '_' + Math.random()`. The numeric prefix is the creation timestamp and is sufficient for newest/oldest ordering without adding a separate `createdAt` field.
+
+```js
+// Extract timestamp from id for sorting:
+function getTaskTimestamp(task) {
+  return parseInt(task.id.split('_')[0], 10);
+}
+```
+
+**New function:**
+
+```js
+function getSortedTasks() → Task[]
+// Returns a shallow copy of tasks[] sorted according to currentSort:
+//   'newest' → descending by timestamp (highest id prefix first)
+//   'oldest' → ascending by timestamp (lowest id prefix first)
+//   'alpha'  → ascending by title.toLowerCase()
+// Never mutates the tasks[] array.
+```
+
+**Modified function — `renderTasks()`:**
+
+```js
+// Replace direct iteration over tasks[] with:
+const displayTasks = getSortedTasks();
+displayTasks.forEach(function(task) { … });
+```
+
+**Modified function — `addTask(title)`:** No change to push logic. Tasks always push to the end of `tasks[]`; `getSortedTasks()` handles display order.
+
+**Event binding:** attach `#sort-select` `change` event → set `currentSort = e.target.value`, call `renderTasks()`.
+
+**Initialisation:** set `#sort-select` value to `currentSort` in the `DOMContentLoaded` handler after `renderTasks()`.
+
+**CSS change — `style.css`:** add `.sort-controls` flex row style (align-items center, gap, margin-bottom). Style the `<select>` to match the existing dark theme (background `var(--surface)`, color `var(--text)`, border `1px solid #334155`, border-radius `var(--radius)`).
+
+**Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 9.6**
+
+---
+
+### Phase 2 Correctness Properties
+
+### Property 6: Custom Name greeting is consistent
+
+For any saved non-empty name `n`, `updateClock()` produces a greeting string of the form `"[time-band greeting], [n]"`. For an empty or absent name, it produces the plain time-band greeting with no comma or suffix.
+
+Verification strategy: save a name, observe the greeting; clear the name input and save empty, verify the greeting reverts to the plain form.
+
+**Validates: Requirements 7.2, 7.5, 7.6**
+
+### Property 7: Duplicate detection is symmetric and case-insensitive
+
+`isDuplicateTask(title, null)` returns `true` for `"Buy milk"`, `"buy milk"`, `"BUY MILK"`, and `"  buy milk  "` when a task with title `"Buy Milk"` already exists. During editing, `isDuplicateTask(title, id)` returns `false` when the title matches only the task being edited.
+
+Verification strategy: add a task "Buy Milk"; attempt to add "buy milk" and "BUY MILK" — both should be rejected; edit "Buy Milk" and save without changing the title — should be accepted.
+
+**Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.5**
+
+### Property 8: Sort does not mutate the stored task array
+
+After calling `getSortedTasks()` with any sort order, the `tasks[]` array retains its original insertion order. Local Storage content is unchanged.
+
+Verification strategy: add tasks A, B, C; switch sort to A–Z; verify DevTools Local Storage still shows insertion order; switch back to Newest First and verify the order matches original insertion.
+
+**Validates: Requirements 9.3, 9.6**

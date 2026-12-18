@@ -18,6 +18,9 @@ The application is built with HTML, CSS, and vanilla JavaScript only, lives in a
 | **Quick Link** | A user-defined label + URL pair rendered as a clickable button. |
 | **Local Storage** | The browser's `window.localStorage` API used for client-side persistence. |
 | **Modern Browser** | Chrome, Firefox, Edge, or Safari at a currently supported version. |
+| **Custom Name** | A user-entered display name shown as part of the greeting (e.g., "Good Morning, Alex"). |
+| **Duplicate Task** | A Task whose trimmed, case-insensitive title matches the trimmed, case-insensitive title of an already-existing Task in the list. |
+| **Sort Order** | The user-selected ordering applied to the Task List display: Newest First, Oldest First, or Alphabetical (A–Z). |
 
 ---
 
@@ -119,3 +122,55 @@ _Maps to: MVP-4_
 - 6.4 THE Dashboard SHALL use legible typography with sufficient contrast for readability.
 - 6.5 THE Dashboard SHALL render correctly in Chrome, Firefox, Edge, and Safari at modern versions.
 - 6.6 THE Dashboard SHALL have a responsive layout that adapts to both desktop and mobile viewport widths.
+
+---
+
+### Requirement 7: Custom Name in Greeting
+
+_Maps to: FR-5_
+
+**User Story:** As a user, I want to enter my name so that the greeting addresses me personally instead of showing a generic salutation.
+
+#### Acceptance Criteria
+
+- 7.1 THE Dashboard SHALL display a text input and a Save button in the Greeting Widget that allow the user to enter and save a Custom Name.
+- 7.2 WHEN the user saves a non-empty Custom Name, THE Greeting Widget SHALL display the greeting as "Good [Time of Day], [Name]" (e.g., "Good Morning, Alex").
+- 7.3 THE Dashboard SHALL persist the Custom Name to Local Storage under the key `dashboard_name` whenever it is saved.
+- 7.4 WHEN the Dashboard is loaded and Local Storage contains a saved Custom Name, THE Greeting Widget SHALL display the personalised greeting immediately without requiring the user to re-enter the name.
+- 7.5 WHEN the Dashboard is loaded and Local Storage contains no Custom Name, THE Greeting Widget SHALL display the standard greeting without a name (e.g., "Good Morning").
+- 7.6 IF the user submits an empty or whitespace-only name, THEN THE Dashboard SHALL clear the Custom Name from Local Storage and revert the greeting to the standard (non-personalised) form.
+- 7.7 THE Greeting Widget SHALL continue to display the correct time, date, and time-of-day greeting text after a Custom Name is saved or cleared.
+
+---
+
+### Requirement 8: Prevent Duplicate Tasks
+
+_Maps to: FR-6_
+
+**User Story:** As a user, I want the dashboard to stop me from accidentally adding the same task twice so that my list stays clean and unambiguous.
+
+#### Acceptance Criteria
+
+- 8.1 WHEN the user submits a new task title, THE Task List SHALL compare the trimmed, case-insensitive title against all existing Task titles (trimmed, case-insensitive).
+- 8.2 IF a Duplicate Task is detected on add, THEN THE Task List SHALL reject the new task and display a clear inline message (e.g., "A task with this name already exists.").
+- 8.3 WHEN the user saves an edited task title, THE Task List SHALL compare the trimmed, case-insensitive new title against all other Tasks (excluding the task being edited).
+- 8.4 IF a Duplicate Task is detected on edit, THEN THE Task List SHALL reject the change, retain the original title, and display a clear inline message.
+- 8.5 THE Task List SHALL NOT consider a task a Duplicate of itself during editing.
+- 8.6 THE existing task completion, editing, deletion, and Local Storage persistence functionality SHALL remain intact.
+
+---
+
+### Requirement 9: Sort Tasks
+
+_Maps to: FR-7_
+
+**User Story:** As a user with many tasks, I want to choose how my task list is ordered so that I can focus on what matters most to me.
+
+#### Acceptance Criteria
+
+- 9.1 THE Task List SHALL provide a sort control offering at least three options: "Newest First" (default), "Oldest First", and "Alphabetical (A–Z)".
+- 9.2 WHEN the user changes the sort control, THE Task List SHALL immediately re-render in the selected order.
+- 9.3 THE Task List SHALL sort a copy of the task collection for display and SHALL NOT modify the stored order of Tasks in memory or in Local Storage.
+- 9.4 THE sort control SHALL default to "Newest First" on page load.
+- 9.5 WHILE any sort order is active, THE Task List SHALL correctly display both completed and incomplete Tasks.
+- 9.6 THE existing Local Storage persistence for Tasks SHALL remain functional regardless of the active sort order.

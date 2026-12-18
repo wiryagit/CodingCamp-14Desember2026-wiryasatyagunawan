@@ -15,6 +15,15 @@
         <p id="greeting-text"></p>
         <p id="clock-display"></p>
         <p id="date-display"></p>
+        <div class="name-form">
+          <input
+            id="name-input"
+            type="text"
+            placeholder="Enter your name…"
+            aria-label="Your name"
+          />
+          <button id="btn-save-name" type="button">Save Name</button>
+        </div>
       </section>
 
       <!-- Focus Timer Widget -->
@@ -53,6 +62,14 @@
       <!-- To-Do List Widget -->
       <section class="widget-todo">
         <h2>To-Do List</h2>
+        <div class="sort-controls">
+          <label for="sort-select">Sort:</label>
+          <select id="sort-select">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="alpha">A–Z</option>
+          </select>
+        </div>
         <ul id="task-list"></ul>
         <div class="task-form">
           <input

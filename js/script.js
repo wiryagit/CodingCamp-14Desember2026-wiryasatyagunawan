@@ -34,7 +34,7 @@ function updateClock() {
 
   document.getElementById('clock-display').textContent = timeString;
   document.getElementById('date-display').textContent = dateString;
-  document.getElementById('greeting-text').textContent = getGreeting(hour);
+  document.getElementById('greeting-text').textContent = getGreeting(hour) + (userName ? ', ' + userName : '');
 }
 
 // ---------------------------------------------------------------------------
@@ -112,12 +112,19 @@ function resetTimer() {
 // ---------------------------------------------------------------------------
 
 let tasks = [];
+let currentSort = 'newest';
 
 // ---------------------------------------------------------------------------
 // Quick Links
 // ---------------------------------------------------------------------------
 
 let links = [];
+
+// ---------------------------------------------------------------------------
+// Custom Name
+// ---------------------------------------------------------------------------
+
+let userName = '';
 
 /**
  * Loads tasks from Local Storage into the tasks array.
@@ -141,13 +148,40 @@ function saveTasks() {
 }
 
 /**
+ * Returns a shallow copy of tasks[] sorted according to currentSort.
+ * 'newest' → descending by creation timestamp (highest id prefix first)
+ * 'oldest' → ascending by creation timestamp (lowest id prefix first)
+ * 'alpha'  → ascending by title.toLowerCase()
+ * Never mutates tasks[].
+ */
+function getSortedTasks() {
+  const copy = tasks.slice();
+  if (currentSort === 'oldest') {
+    copy.sort(function (a, b) {
+      return parseInt(a.id, 10) - parseInt(b.id, 10);
+    });
+  } else if (currentSort === 'alpha') {
+    copy.sort(function (a, b) {
+      return a.title.toLowerCase().localeCompare(b.title.toLowerCase());
+    });
+  } else {
+    // 'newest' — descending by timestamp
+    copy.sort(function (a, b) {
+      return parseInt(b.id, 10) - parseInt(a.id, 10);
+    });
+  }
+  return copy;
+}
+
+/**
  * Rebuilds the #task-list DOM from the tasks array.
  */
 function renderTasks() {
   const list = document.getElementById('task-list');
   list.innerHTML = '';
 
-  tasks.forEach(function (task) {
+  const displayTasks = getSortedTasks();
+  displayTasks.forEach(function (task) {
     const li = document.createElement('li');
     li.className = 'task-item';
 
@@ -188,8 +222,20 @@ function renderTasks() {
 }
 
 /**
+ * Returns true if any existing task has the same title (case-insensitive,
+ * trim-aware) as the given title, excluding the task identified by excludeId.
+ * Pass excludeId as null when checking for a new task.
+ */
+function isDuplicateTask(title, excludeId) {
+  const normalised = title.trim().toLowerCase();
+  return tasks.some(function (t) {
+    return t.title.trim().toLowerCase() === normalised && t.id !== excludeId;
+  });
+}
+
+/**
  * Adds a new task with the given title.
- * Shows #task-error and aborts if title is blank.
+ * Shows #task-error and aborts if title is blank or already exists.
  */
 function addTask(title) {
   const trimmed = title.trim();
@@ -197,6 +243,12 @@ function addTask(title) {
 
   if (!trimmed) {
     errorEl.textContent = 'Task title cannot be empty.';
+    errorEl.classList.add('visible');
+    return;
+  }
+
+  if (isDuplicateTask(trimmed, null)) {
+    errorEl.textContent = 'A task with this name already exists.';
     errorEl.classList.add('visible');
     return;
   }
@@ -266,12 +318,18 @@ function beginEditTask(id) {
 }
 
 /**
- * Commits an inline edit. Restores original text if newTitle is blank.
+ * Commits an inline edit. Restores original text if newTitle is blank or duplicates another task.
  */
 function saveEditTask(id, newTitle) {
   const trimmed = newTitle.trim();
   if (!trimmed) {
     // Discard edit — re-render restores original state
+    renderTasks();
+    return;
+  }
+
+  if (isDuplicateTask(trimmed, id)) {
+    // Discard edit — another task already has this title
     renderTasks();
     return;
   }
@@ -378,6 +436,33 @@ function deleteLink(id) {
   renderLinks();
 }
 
+/**
+ * Loads the saved user name from Local Storage.
+ * Sets userName to the trimmed value, or '' if absent/empty.
+ */
+function loadName() {
+  const stored = localStorage.getItem('dashboard_name');
+  const trimmed = stored ? stored.trim() : '';
+  userName = trimmed;
+}
+
+/**
+ * Saves the given name. Trims first; stores it when non-empty,
+ * removes the key when empty. Refreshes the greeting immediately.
+ * @param {string} name
+ */
+function saveName(name) {
+  const trimmed = name.trim();
+  if (trimmed) {
+    userName = trimmed;
+    localStorage.setItem('dashboard_name', trimmed);
+  } else {
+    userName = '';
+    localStorage.removeItem('dashboard_name');
+  }
+  updateClock();
+}
+
 // ---------------------------------------------------------------------------
 // Event Listeners
 // ---------------------------------------------------------------------------
@@ -406,6 +491,24 @@ function bindEventListeners() {
       document.getElementById('link-label-input').value,
       document.getElementById('link-url-input').value
     );
+  });
+
+  // Custom Name — Save name via button click
+  document.getElementById('btn-save-name').addEventListener('click', function () {
+    saveName(document.getElementById('name-input').value);
+  });
+
+  // Custom Name — Save name via Enter key on name input
+  document.getElementById('name-input').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      saveName(document.getElementById('name-input').value);
+    }
+  });
+
+  // Sort select — update sort order and re-render tasks
+  document.getElementById('sort-select').addEventListener('change', function (e) {
+    currentSort = e.target.value;
+    renderTasks();
   });
 
   // Quick Links — delegated click handler for delete buttons
@@ -452,12 +555,17 @@ document.addEventListener('DOMContentLoaded', function () {
   // Load persisted data
   loadTasks();
   loadLinks();
+  loadName();
 
   // Render all widgets
   renderTasks();
+  document.getElementById('sort-select').value = currentSort;
   renderLinks();
   updateClock();
   renderTimer();
+
+  // Populate name input with any previously saved name
+  document.getElementById('name-input').value = userName;
 
   // Start the clock tick
   setInterval(updateClock, 1000);

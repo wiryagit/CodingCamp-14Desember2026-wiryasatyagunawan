@@ -84,12 +84,51 @@ Build a client-side personal productivity dashboard in plain HTML, CSS, and vani
   - [ ] 8.7. Local Storage integrity: open DevTools Application → Local Storage after adding tasks and links; verify `dashboard_tasks` and `dashboard_links` contain valid JSON matching the in-memory state
   _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 2.1, 2.2, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2, 3.3, 3.7, 3.8, 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 6.5, 6.6_
 
+- [x] 9. Implement Custom Name in Greeting (FR-5)
+  - [ ] 9.1. Add a `<div class="name-form">` with `#name-input` (type text) and `#btn-save-name` button inside `.widget-greeting` in `index.html`, below `#date-display`
+  - [ ] 9.2. Declare module-level `let userName = ''` in `script.js`
+  - [ ] 9.3. Write `loadName()`: read `localStorage.getItem('dashboard_name')`, trim the result; set `userName` to the value if non-empty, otherwise `''`
+  - [ ] 9.4. Write `saveName(name)`: trim name; if non-empty set `userName = name` and call `localStorage.setItem('dashboard_name', name)`; if empty set `userName = ''` and call `localStorage.removeItem('dashboard_name')`; then call `updateClock()` to refresh the greeting immediately
+  - [ ] 9.5. Modify `updateClock()`: build the greeting string as `getGreeting(hour) + (userName ? ', ' + userName : '')` and write it to `#greeting-text`
+  - [ ] 9.6. In `bindEventListeners`, attach `#btn-save-name` click → `saveName(document.getElementById('name-input').value)`; also fire on Enter keydown on `#name-input`
+  - [ ] 9.7. In the `DOMContentLoaded` handler, call `loadName()` before `updateClock()`; populate `#name-input` with the loaded `userName` so the user can see and edit their current name
+  - [ ] 9.8. Add `.name-form` CSS rule to `style.css`: flex layout with `flex-wrap: wrap`, `gap: 0.5rem`, `margin-top: 0.75rem`, matching the visual style of `.task-form`
+  _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7_
+
+- [x] 10. Implement Prevent Duplicate Tasks (FR-6)
+  - [ ] 10.1. Write `isDuplicateTask(title, excludeId)` in `script.js`: return `true` if any task in `tasks[]` has `task.title.trim().toLowerCase() === title.trim().toLowerCase()` AND `task.id !== excludeId`; `excludeId` is `null` for new-task checks
+  - [ ] 10.2. Modify `addTask(title)`: after the blank-title guard, call `isDuplicateTask(trimmed, null)`; if `true`, set `#task-error` text to "A task with this name already exists." and return without adding
+  - [ ] 10.3. Modify `saveEditTask(id, newTitle)`: after the blank-title guard, call `isDuplicateTask(trimmed, id)`; if `true`, call `renderTasks()` to discard the edit and return without saving
+  - [ ] 10.4. Verify that `isDuplicateTask` is NOT called during `toggleTask`, `deleteTask`, or `loadTasks` — no changes needed to those functions
+  - [ ] 10.5. No HTML or CSS changes required for this enhancement
+  _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
+
+- [x] 11. Implement Sort Tasks (FR-7)
+  - [ ] 11.1. Add a `<div class="sort-controls">` with a `<label for="sort-select">Sort:</label>` and `<select id="sort-select">` with three `<option>` values (`newest`, `oldest`, `alpha`) inside `.widget-todo` in `index.html`, above `<ul id="task-list">`
+  - [ ] 11.2. Declare module-level `let currentSort = 'newest'` in `script.js`
+  - [ ] 11.3. Write `getSortedTasks()`: return a shallow copy of `tasks[]` sorted per `currentSort` — newest: descending by `parseInt(task.id)`, oldest: ascending by `parseInt(task.id)`, alpha: ascending by `task.title.toLowerCase()`; never mutate `tasks[]`
+  - [ ] 11.4. Modify `renderTasks()`: replace `tasks.forEach(…)` with `const displayTasks = getSortedTasks(); displayTasks.forEach(…)`
+  - [ ] 11.5. In `bindEventListeners`, attach `#sort-select` `change` event: set `currentSort = e.target.value`, call `renderTasks()`
+  - [ ] 11.6. In the `DOMContentLoaded` handler, set `document.getElementById('sort-select').value = currentSort` after `renderTasks()` to sync the control with the default sort
+  - [ ] 11.7. Add `.sort-controls` CSS rule to `style.css`: flex row, `align-items: center`, `gap: 0.5rem`, `margin-bottom: 0.75rem`; style `#sort-select` to match the dark theme (`background: var(--surface)`, `color: var(--text)`, `border: 1px solid #334155`, `border-radius: var(--radius)`, `padding: 0.4rem 0.5rem`)
+  _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
+
+- [x] 12. Phase 2 acceptance verification
+  - [ ] 12.1. FR-5 (Custom Name): enter a name and save; verify greeting shows "Good [Time], [Name]"; refresh and verify greeting persists; clear the name field and save; verify greeting reverts to plain form; verify clock and date still update normally
+  - [ ] 12.2. FR-6 (Duplicate add): add a task "Buy Milk"; attempt to add "buy milk" and "BUY MILK"; verify both are rejected with the duplicate error message and the task list is unchanged
+  - [ ] 12.3. FR-6 (Duplicate edit): edit "Buy Milk" and try to save as "buy milk" (duplicate of itself — must be accepted); add a second task "Read Book"; edit "Buy Milk" and try to save as "read book"; verify it is rejected
+  - [ ] 12.4. FR-7 (Sort display): add tasks A, B, C in order; select Oldest First and verify order A→B→C; select A–Z and verify alphabetical order; select Newest First and verify reverse insertion order; verify task content and done state are unchanged across all sorts
+  - [ ] 12.5. FR-7 (Sort does not affect storage): after sorting, open DevTools Local Storage; verify `dashboard_tasks` reflects insertion order, not the display sort order
+  - [ ] 12.6. Regression: confirm existing add/edit/complete/delete/persist behaviour for tasks is unaffected by the three enhancements; confirm timer, greeting time/date, and quick links are unaffected
+  _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
+
 ## Notes
 
 - Tasks 3, 4, 5, 6, and 7 all write into `js/script.js`. They can be implemented in any order within wave 1, but task 7 must follow all of them (wave 2).
 - Task 2 (CSS) can be developed in parallel with the JavaScript tasks since it only touches `css/style.css`.
 - The Local Storage keys `dashboard_tasks` and `dashboard_links` are fixed identifiers; do not change them without updating both `saveTasks`/`loadTasks` and `saveLinks`/`loadLinks`.
 - No build tools or test runner are needed; open `index.html` directly in the browser during development.
+- Phase 2 tasks (9, 10, 11, 12) are additive. They extend existing functions and add small HTML/CSS blocks without touching unrelated MVP logic.
 
 ## Task Dependency Graph
 
@@ -105,7 +144,11 @@ Build a client-side personal productivity dashboard in plain HTML, CSS, and vani
     { "id": 6, "tasks": ["4.8", "4.9", "5.10", "5.11", "6.7", "6.8"] },
     { "id": 7, "tasks": ["7.1"] },
     { "id": 8, "tasks": ["7.2"] },
-    { "id": 9, "tasks": ["8.1", "8.2", "8.3", "8.4", "8.5", "8.6", "8.7"] }
+    { "id": 9, "tasks": ["8.1", "8.2", "8.3", "8.4", "8.5", "8.6", "8.7"] },
+    { "id": 10, "tasks": ["9.1", "9.2", "9.3", "10.1", "10.2", "11.1", "11.2"] },
+    { "id": 11, "tasks": ["9.4", "9.5", "9.8", "10.3", "10.4", "11.3", "11.4", "11.5", "11.7"] },
+    { "id": 12, "tasks": ["9.6", "9.7", "10.5", "11.6"] },
+    { "id": 13, "tasks": ["12.1", "12.2", "12.3", "12.4", "12.5", "12.6"] }
   ]
 }
 ```

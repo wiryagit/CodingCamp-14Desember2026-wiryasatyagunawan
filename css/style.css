@@ -266,7 +266,23 @@ input[type="url"]:focus {
 }
 
 /* ============================================================
-   2.12  Quick Links Items
+   2.12  Name Form (Greeting widget)
+   ============================================================ */
+.name-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  align-items: center;
+}
+
+.name-form input[type="text"] {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ============================================================
+   2.13  Quick Links Items
    ============================================================ */
 #links-container {
   display: flex;
@@ -295,4 +311,22 @@ a.link-btn {
 
 a.link-btn:hover {
   background: var(--accent-hover);
+}
+
+/* ============================================================
+   2.14  Sort Controls (Task Sort Widget)
+   ============================================================ */
+.sort-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+#sort-select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid #334155;
+  border-radius: var(--radius);
+  padding: 0.4rem 0.5rem;
 }
